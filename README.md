@@ -1,115 +1,143 @@
 # ContextVault-AI-Persistant-Memory-Bot
 Persistent-memory AI chatbot built with Python, SQLite, Pydantic structured outputs, NVIDIA NIM, and Streamlit. Automatically extracts, updates, and deletes durable user facts across sessions while keeping chat replies fast.
-<div align="center">
-💡 Why ContextVault?
+# ContextVault
 
-Close a typical script-based chatbot and it forgets everything. ContextVault keeps the durable facts (goals, skills, preferences) in SQLite, so they survive restarts without sending your entire chat log with every prompt.
+**A persistent-memory AI chatbot built with Python, SQLite, Pydantic, NVIDIA NIM, and Streamlit.**
 
-Illustrative example
+ContextVault automatically extracts, updates, and removes durable user facts across sessions—so your assistant actually remembers you after a restart without bloating every prompt with old chat logs.
 
-text
-You: I live in Agartala.                →  saved
-You: I have moved to Delhi.             →  old fact replaced
-(restart the app)
-You: Where do I live?                   →  Delhi
+## Why ContextVault?
 
-✨ Features
-Feature	What you get
-💾 Persistent memory	Facts are saved in memory.db and reloaded after restarts
-🔄 Atomic updates	Outdated facts are replaced inside one transaction: all or nothing
-🧩 Structured output	A Pydantic schema (add, delete_ids) validates memory changes
-🖥️ Two interfaces	Terminal (main.py) or Streamlit web app (app.py)
-📊 Memory dashboard	View or delete facts, clear chat or database, check timings and update counts
-⚡ Responsive replies	The answer appears before memory extraction runs
-🪟 Short-term context	Keeps the last 5 exchanges for follow-up questions
-🧠 Thinking toggle	Model thinking mode is optional and off by default
+Most script-based chatbots are stateless: close the window and everything vanishes. ContextVault separates **short-term conversation** from **long-term memory**, storing key facts (goals, skills, preferences) in SQLite and keeping them up to date automatically.
 
-⚙️ How It Works
-User message
-Load facts from SQLite + last 10 messages
-NVIDIA NIM generates reply
-Reply shown to user
-Extract memory changes as Pydantic JSON
-Update memory.db in one transaction
+```text
+You: I live in Agartala.      -> saved to memory.db
+You: I have moved to Delhi.   -> previous fact replaced
 
-🛠️ Tech Stack
-Layer	Technology
-Language	Python 3.12
-LLM endpoint	NVIDIA NIM, through the openai SDK
-Default model	nvidia/nemotron-3.5-lightning-30b-a3b
-Validation	Pydantic
-Database	SQLite (sqlite3)
-Web UI	Streamlit
-Configuration	python-dotenv
-🚀 Quick Start
+# restart the app
 
-1. Clone the repository
+You: Where do I live?         -> Delhi
+```
 
-bash
-git clone https://github.com/amrita273/contextvault.git
+## Features
+
+| Feature | What it does |
+| --- | --- |
+| **Persistent memory** | Stores durable facts in `memory.db` and reloads them across restarts. |
+| **Atomic updates** | Replaces outdated facts inside a single SQLite transaction (all or nothing). |
+| **Structured extraction** | Validates every memory change with a Pydantic schema (`add`, `delete_ids`). |
+| **Two interfaces** | Run it from the terminal (`main.py`) or in a Streamlit web app (`app.py`). |
+| **Memory dashboard** | Inspect or delete saved facts, clear chat/DB, and track timings and update counts. |
+| **Fast replies** | Streams/returns the answer first, then extracts memory updates afterward. |
+| **Short-term context** | Keeps the last 5 exchanges (10 messages) for smooth follow-up questions. |
+| **Optional thinking mode** | Model reasoning toggle is available and off by default. |
+
+## How It Works
+
+Each turn runs a simple six-step pipeline:
+
+1. Receive the user's message.
+2. Load saved facts from SQLite along with the last 10 messages.
+3. Generate a response via NVIDIA NIM.
+4. Display the reply to the user right away.
+5. Extract memory updates as validated Pydantic JSON (`add` / `delete_ids`).
+6. Commit the changes to `memory.db` in a single atomic transaction.
+
+## Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| **Language** | Python 3.12 |
+| **LLM Endpoint** | NVIDIA NIM (via the `openai` SDK) |
+| **Default Model** | `nvidia/nemotron-3.5-lightning-30b-a3b` |
+| **Validation** | Pydantic |
+| **Database** | SQLite (`sqlite3`) |
+| **Web UI** | Streamlit |
+| **Config** | `python-dotenv` |
+
+## Quick Start
+
+### 1. Clone the repository
+
+```bash
+git clone [https://github.com/amrita273/contextvault.git](https://github.com/amrita273/contextvault.git)
 cd contextvault
+```
 
-2. Create and activate a virtual environment
+### 2. Create and activate a virtual environment
 
-bash
+```bash
 python -m venv .venv
+```
 
-# Windows (PowerShell)
-.venv\Scripts\Activate.ps1
+- **Windows (PowerShell):** `.venv\Scripts\Activate.ps1`
+- **macOS / Linux:** `source .venv/bin/activate`
 
-# macOS / Linux
-source .venv/bin/activate
+### 3. Install dependencies
 
-3. Install dependencies
-
-bash
+```bash
 pip install -r requirements.txt
+```
 
-4. Add your API key
+### 4. Configure your API key
 
-bash
-# Windows
-copy .env.example .env
+Copy the example environment file:
 
-# macOS / Linux
-cp .env.example .env
+- **Windows:** `copy .env.example .env`
+- **macOS / Linux:** `cp .env.example .env`
 
-Create a free key at NVIDIA Build, then add it to .env:
+Generate a free API key on **NVIDIA Build** and add it to `.env`:
 
-env
+```env
 NVIDIA_API_KEY=nvapi-your_key_here
 NVIDIA_MODEL=nvidia/nemotron-3.5-lightning-30b-a3b
+```
 
-5. Run
+### 5. Run the app
 
-bash
-python -m streamlit run app.py   # Web UI
-python main.py                   # Terminal
-Terminal command	Action
-/memories	List saved facts
-/clear	Wipe database and history
-exit / quit	Close the app
+```bash
+# Web UI (Streamlit)
+python -m streamlit run app.py
 
-📁 Project Structure
-text
+# Terminal CLI
+python main.py
+```
+
+#### Terminal Commands
+
+| Command | Action |
+| --- | --- |
+| `/memories` | List all saved facts |
+| `/clear` | Wipe the database and chat history |
+| `exit` / `quit` | Close the app |
+
+## Project Structure
+
+```text
 contextvault/
-├── main.py            # CLI chatbot, SQLite helpers, memory reconciliation
-├── app.py             # Streamlit web UI
-├── requirements.txt   # Dependencies
-├── .env.example       # Environment variable template
-├── .gitignore         # Excludes .env, memory.db, cache, venv
+├── main.py          # CLI chatbot, SQLite helpers, memory reconciliation
+├── app.py           # Streamlit web UI
+├── requirements.txt # Python dependencies
+├── .env.example     # Environment variable template
+├── .gitignore       # Excludes .env, memory.db, cache, and venv
 ├── assets/
-│   └── demo.png       # Interface screenshot
+│   └── demo.png     # Interface screenshot
 └── README.md
-🔍 Design Decisions
-Reply first, remember second: perceived response time stays close to a single API call.
-Thinking off for extraction: enable_thinking: False keeps it fast and helps prevent malformed JSON.
+```
 
-⚠️ Limitations
-Secret filtering relies on the prompt, so it can miss edge cases. Don't enter sensitive data.
-Only exact duplicates are blocked by the database. Paraphrased ones depend on the model.
-NVIDIA NIM's free endpoints are meant for prototyping, not production.
+## Design Decisions
 
-[ ] Regex filter to block secrets before database writes
-[ ] Embedding-based duplicate detection
-[ ] Fallback provider (Groq or Gemini) on 429 / 503 errors
+- **Reply first, remember second:** Showing the assistant's reply before running extraction keeps perceived latency close to a single API call.
+- **Thinking off for extraction:** Passing `enable_thinking: False` keeps memory updates fast and reduces malformed JSON errors.
+
+## Known Limitations
+
+- **Prompt-based secret filtering:** Sensitive data filtering relies on prompting and can miss edge cases—avoid entering secrets or private credentials.
+- **Exact-match deduplication:** The database only blocks exact duplicate strings; catching paraphrased duplicates depends on the model.
+- **Prototype-grade endpoints:** NVIDIA NIM's free endpoints are intended for prototyping, not production workloads.
+
+## Roadmap
+
+- [ ] Regex filter to block secrets before database writes
+- [ ] Embedding-based duplicate detection
+- [ ] Fallback provider (Groq or Gemini) for `429` / `503` errors
